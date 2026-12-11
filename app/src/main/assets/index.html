@@ -740,11 +740,11 @@ const HESAP = {
     catch (e) { return OTURUM_BITTI.indexOf(e.kod) >= 0 ? 'bitti' : 'ulasilamadi'; }
   },
   cikis() { oturum = null; oturumKaydet(); },
-  /* Güvenlik için şifre yeniden sorulur. Hesapla birlikte Bilgi Odası'ndaki kullanım istatistiği ve
-     "Ben de istiyorum" kaydı da silinir (varsa). */
+  /* Güvenlik için şifre yeniden sorulur. Hesapla birlikte Bilgi Odası'ndaki üye kaydı (yöneticinin üye listesi),
+     kullanım istatistiği ve "Ben de istiyorum" kaydı da silinir (varsa). */
   async hesabiSil(sifre) {
     const j = await hesapIstek('signInWithPassword', { email: oturum.eposta, password: sifre, returnSecureToken: true });
-    for (const kol of ['stats/', 'interest/']) {
+    for (const kol of ['users/', 'stats/', 'interest/']) {
       try { await istek(FS + kol + encodeURIComponent(j.localId) + KEY, { method: 'DELETE', headers: { Authorization: 'Bearer ' + j.idToken } }); }
       catch (e) { /* yoksa ya da silinemezse geç */ }
     }

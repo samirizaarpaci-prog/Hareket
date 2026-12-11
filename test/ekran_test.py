@@ -132,7 +132,7 @@ class SahteFirebase:
                     return self.yanit(route, 200, {'name': 'projects/bilgi-odasi/databases/(default)/documents/' + yol, 'fields': f})
                 self.yazma_reddi += 1
                 return self.yanit(route, 403, self.REDDET)
-            if rq.method == 'DELETE' and (yol.startswith('stats/') or yol.startswith('interest/')):
+            if rq.method == 'DELETE' and yol.split('/')[0] in ('users', 'stats', 'interest'):
                 if not kim or yol.split('/')[1] != kim['uid']:
                     return self.yanit(route, 403, self.REDDET)
                 self.silinen.append(yol)
@@ -534,7 +534,7 @@ def main():
         sayfa.locator('#silDugme').click()
         bekle(800)
         kontrol('Hesap silindi', 'ali@ornek.com' not in fb.kullanicilar and sayfa.locator('#uyelik').is_visible() and 'Hesabın silindi' in metin('#uMesaj'))
-        kontrol('Bilgi Odası istatistik kayıtları da silindi', set(fb.silinen) >= {'stats/' + ali_uid, 'interest/' + ali_uid}, fb.silinen)
+        kontrol('Bilgi Odası üye kaydı ve istatistikleri de silindi', set(fb.silinen) >= {'users/' + ali_uid, 'stats/' + ali_uid, 'interest/' + ali_uid}, fb.silinen)
         kontrol('Telefondaki kayıt silindi', not sayfa.evaluate("Object.keys(localStorage).includes('hareket.kayit." + ali_uid + "')"))
 
         print('13) Hesap başka yerden silinirse oturum kapanır')
