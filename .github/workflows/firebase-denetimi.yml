@@ -1,0 +1,34 @@
+# Hareket — Firebase'e uygulamanın adresinden (https://appassets.androidplatform.net) ulaşılabiliyor mu?
+# Yalnızca elle çalışır (Actions → Firebase denetimi → Run workflow). Hesap açmaz, hiçbir şey yazmaz.
+# 1) Üyelik sunucusu bu adrese izin veriyor mu (CORS), API anahtarı bu adrese kapalı mı?
+# 2) Ortak ayar belgesi (apps/hareket) okunabiliyor mu: 403 = kural yayınlanmamış, 404 = kural var ama henüz kayıt yok, 200 = kayıt var.
+name: Firebase denetimi
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  denetim:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Uygulamanın adresinden üyelik ve ortak ayar
+        run: |
+          K=AIzaSyBBkKrSm7xFkXMC9lMcPPxJEpLQKNDO-0o
+          O=https://appassets.androidplatform.net
+          IT=https://identitytoolkit.googleapis.com/v1/accounts
+          echo "== 1a) Ön kontrol (CORS)"
+          curl -s -o /dev/null -D - -X OPTIONS "$IT:signInWithPassword?key=$K" -H "Origin: $O" \
+            -H "Access-Control-Request-Method: POST" -H "Access-Control-Request-Headers: content-type,x-firebase-locale" \
+            | grep -i -E "^HTTP|access-control-allow-(origin|headers|methods)"
+          echo "== 1b) Giriş isteği (olmayan bir hesapla; hesap açmaz)"
+          curl -s -D /tmp/h1 "$IT:signInWithPassword?key=$K" -H "Origin: $O" -H "Referer: $O/index.html" \
+            -H "Content-Type: application/json" -d '{"email":"denetim-yok@ornek.com","password":"yanlis-sifre-123","returnSecureToken":true}' | head -c 600; echo
+          grep -i -E "^HTTP|access-control-allow-origin" /tmp/h1
+          echo "== 2) Ortak ayar: apps/hareket"
+          curl -s -D /tmp/h2 "https://firestore.googleapis.com/v1/projects/bilgi-odasi/databases/(default)/documents/apps/hareket?key=$K" \
+            -H "Origin: $O" -H "Referer: $O/index.html" | head -c 600; echo
+          grep -i -E "^HTTP|access-control-allow-origin" /tmp/h2
