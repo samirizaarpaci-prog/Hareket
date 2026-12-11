@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Sayfanın Gündüz zemin rengiyle aynı: açılışta ve sistem çubuklarının arkasında görünür. -->
+    <color name="zemin">#F3F5FA</color>
+</resources>

@@ -1,0 +1,13 @@
+// Hareket'in (ve SRA Atölye'nin sonraki uygulamalarının) Firestore kuralı.
+// Hesaplar Bilgi Odası ile ortak olduğu için kurallar tek dosyadır: Bilgi-Odasi deposundaki firestore.rules.
+// Bu bölüm o dosyada, "match /config/app { ... }" bloğunun hemen altında durmalı.
+// apps/{uygulama}: o uygulamanın ortak ayarları (ör. apps/hareket: "Nasıl yapılır?" bağlantıları).
+// Herkes okur; YALNIZCA e-postası doğrulanmış sahip yazar (isOwner, aynı dosyada tanımlı).
+    match /apps/{app} {
+      allow read: if true;
+      allow write: if isOwner()
+        && app.matches('^[a-z0-9-]{1,40}$')
+        && request.resource.data.keys().hasOnly(['json', 'updatedAt'])
+        && request.resource.data.json is string
+        && request.resource.data.json.size() < 200000;
+    }

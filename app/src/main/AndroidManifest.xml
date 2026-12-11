@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Üyelik (SRA Atölye hesabı) ve yöneticinin eklediği bağlantılar için. Egzersiz kayıtları telefonda kalır. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Günlük hatırlatma bildirimi için. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Telefon yeniden açılınca hatırlatmaları yeniden kurmak için. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Bildirimin tam vaktinde gelmesi için ("Alarmlar ve hatırlatıcılar"). Yoksa birkaç dakika gecikebilir. -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <!-- Adım değişince kısa titreşim. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- "Başla" deyince turu başlatmak için. Yalnızca egzersiz ekranı açıkken ve tur başlamadan önce dinler. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+
+    <!-- Telefonun ses tanıma hizmetine ulaşmak ve "Nasıl yapılır?" bağlantısını açmak için (Android 11 ve sonrası). -->
+    <queries>
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="https" />
+        </intent>
+    </queries>
+
+    <application
+        android:allowBackup="true"
+        android:enableOnBackInvokedCallback="true"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.Hareket">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Hatırlatma alarmı çalınca bildirimi gösterir; açılışta, güncellemede ve saat değişince alarmları yeniden kurar. -->
+        <receiver
+            android:name=".HatirlaticiAlici"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>
